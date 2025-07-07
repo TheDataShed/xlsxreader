@@ -15,6 +15,7 @@ type XlsxFile struct {
 	sheetFiles    map[string]*zip.File
 	sharedStrings []string
 	dateStyles    map[int]bool
+	ForceString   bool
 
 	doneCh chan struct{} // doneCh serves as a signal to abort unfinished operations.
 }
@@ -72,6 +73,11 @@ func (xl *XlsxFileCloser) Close() error {
 	}
 	xl.once.Do(func() { close(xl.doneCh) })
 	return xl.zipReadCloser.Close()
+}
+
+// SetForceString enables or disables returning cell values as raw strings.
+func (x *XlsxFile) SetForceString(force bool) {
+	x.ForceString = force
 }
 
 // OpenFile takes the name of an XLSX file and returns a populated XlsxFile struct for it.
