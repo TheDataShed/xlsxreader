@@ -200,6 +200,13 @@ func (c Cell) ColumnIndex() int {
 // Dates are returned as an ISO YYYY-MM-DD formatted string.
 // Datetimes are returned in RFC3339 (ISO-8601) YYYY-MM-DDTHH:MM:SSZ formatted string.
 func (x *XlsxFile) getCellValue(r rawCell) (string, error) {
+	if x.ForceString {
+		if r.Value == nil {
+			return "", fmt.Errorf("unable to get cell value for cell %s - no value element found", r.Reference)
+		}
+		return *r.Value, nil
+	}
+
 	if r.Type == "inlineStr" {
 		if r.InlineString == nil {
 			return "", fmt.Errorf("cell had type of InlineString, but the InlineString attribute was missing")

@@ -327,3 +327,25 @@ func TestColumnRefs(t *testing.T) {
 		require.Equal(t, cas.Index, asIndex(cas.Column), "%s: %d", cas.Column, cas.Index)
 	}
 }
+
+func TestGettingValueFromRawCell_ForceString(t *testing.T) {
+	forceTestFile := testFile
+	// When ForceString is enabled, getCellValue should return the raw value (from the *Value field).
+	forceTestFile.SetForceString(true)
+
+	// A numeric cell with a date style returns the raw value (without date conversion).
+	val, err := forceTestFile.getCellValue(rawCell{Type: "n", Value: &dateValue, Style: 1})
+	require.NoError(t, err)
+	require.Equal(t, dateValue, val)
+
+	// A shared string cell returns the raw value (not the shared string lookup).
+	val, err = forceTestFile.getCellValue(rawCell{Type: "s", Value: &sharedString})
+	require.NoError(t, err)
+	require.Equal(t, sharedString, val)
+
+	// An inline string cell returns the raw value from the *Value field.
+	rawInline := "raw inline text"
+	val, err = forceTestFile.getCellValue(rawCell{Type: "inlineStr", InlineString: &inlineStr, Value: &rawInline})
+	require.NoError(t, err)
+	require.Equal(t, rawInline, val)
+}
