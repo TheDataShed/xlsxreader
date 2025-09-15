@@ -344,7 +344,7 @@ func (x *XlsxFile) parseRawCells(rawCells []rawCell, index int) ([]Cell, error) 
 			})
 			continue
 		}
-		column := strings.Map(removeNonAlpha, rawCell.Reference)
+
 		val, err := x.getCellValue(rawCell)
 		if err != nil {
 			return nil, err
